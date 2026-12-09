@@ -23,9 +23,9 @@ public class ShulkerBot implements ClientModInitializer {
     static final int FALLBACK_END_SLOT = 11;
     static final int FALLBACK_SHULKER_SLOT = 17;
     static final int FALLBACK_CONFIRM_SLOT = 23;
-    static final int CLICK_DELAY = 5;
+    static final int CLICK_DELAY = 8;
     static final int MOVE_DELAY = 2;
-    static final int OPEN_DELAY = 30;
+    static final int OPEN_DELAY = 40;
     static final int STALL_LIMIT = 40;
 
     enum Phase { BUY, SELL }
@@ -36,6 +36,7 @@ public class ShulkerBot implements ClientModInitializer {
     private int idle = 0;
     private int lastCount = -1;
     private int rounds = 0;
+    private int loggedSyncId = -1;
 
     @Override
     public void onInitializeClient() {
@@ -60,8 +61,9 @@ public class ShulkerBot implements ClientModInitializer {
         cooldown = 0;
         idle = 0;
         lastCount = -1;
+        loggedSyncId = -1;
         phase = isFull(mc.player) ? Phase.SELL : Phase.BUY;
-        say(mc, "Bot started. Type /bot again to stop.");
+        say(mc, "Bot started, phase=" + phase + ". Type /bot again to stop.");
     }
 
     private void stop(MinecraftClient mc, String reason) {
@@ -103,6 +105,7 @@ public class ShulkerBot implements ClientModInitializer {
         if (phase == Phase.BUY && isFull(p)) {
             phase = Phase.SELL;
             idle = 0;
+            say(mc, "Inventory full, switching to SELL.");
             if (mc.currentScreen != null) {
                 p.closeHandledScreen();
             }
@@ -113,6 +116,7 @@ public class ShulkerBot implements ClientModInitializer {
             phase = Phase.BUY;
             rounds++;
             idle = 0;
+            say(mc, "Delivered all, round " + rounds + " done. Switching to BUY.");
             if (mc.currentScreen != null) {
                 p.closeHandledScreen();
             }
@@ -123,17 +127,33 @@ public class ShulkerBot implements ClientModInitializer {
         Screen screen = mc.currentScreen;
         if (screen == null) {
             String cmd = (phase == Phase.BUY) ? SHOP_COMMAND : ORDERS_COMMAND;
+            say(mc, "Sending /" + cmd);
             p.networkHandler.sendChatCommand(cmd);
             cooldown = OPEN_DELAY;
             return;
         }
         if (!(screen instanceof GenericContainerScreen gs)) {
+            say(mc, "Not a chest screen: " + screen.getClass().getSimpleName() + " / " + screen.getTitle().getString());
+            cooldown = 20;
             return;
         }
 
         String title = gs.getTitle().getString().toLowerCase();
         GenericContainerScreenHandler h = gs.getScreenHandler();
         int top = h.getRows() * 9;
+
+        if (h.syncId != loggedSyncId) {
+            loggedSyncId = h.syncId;
+            say(mc, "Screen: \"" + gs.getTitle().getString() + "\" rows=" + h.getRows());
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0; i < top; i++) {
+                ItemStack st = h.getSlot(i).getStack();
+                if (!st.isEmpty()) {
+                    sb.append(i).append("=").append(st.getName().getString()).append(" | ");
+                }
+            }
+            say(mc, "Items: " + sb);
+        }
 
         if (phase == Phase.BUY) {
             if (title.contains("confirm")) {
@@ -147,6 +167,7 @@ public class ShulkerBot implements ClientModInitializer {
                 if (slot < 0) slot = findByName(h, top, "end");
                 click(mc, h, slot >= 0 ? slot : FALLBACK_END_SLOT, SlotActionType.PICKUP);
             } else {
+                say(mc, "Unknown screen in BUY phase, closing: " + title);
                 p.closeHandledScreen();
                 cooldown = 10;
                 return;
@@ -188,6 +209,7 @@ public class ShulkerBot implements ClientModInitializer {
                 click(mc, h, slot, SlotActionType.PICKUP);
                 cooldown = CLICK_DELAY * 2;
             } else {
+                say(mc, "Unknown screen in SELL phase, closing: " + title);
                 p.closeHandledScreen();
                 cooldown = 10;
             }
@@ -195,6 +217,7 @@ public class ShulkerBot implements ClientModInitializer {
     }
 
     private void click(MinecraftClient mc, GenericContainerScreenHandler h, int slot, SlotActionType type) {
+        say(mc, "Click slot " + slot);
         mc.interactionManager.clickSlot(h.syncId, slot, 0, type, mc.player);
     }
 
@@ -227,4 +250,9 @@ public class ShulkerBot implements ClientModInitializer {
         }
         return true;
     }
-      }
+                    }
+
+
+
+
+    
