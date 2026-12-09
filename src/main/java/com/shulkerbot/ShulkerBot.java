@@ -23,10 +23,10 @@ public class ShulkerBot implements ClientModInitializer {
     static final int FALLBACK_END_SLOT = 11;
     static final int FALLBACK_SHULKER_SLOT = 17;
     static final int FALLBACK_CONFIRM_SLOT = 23;
-    static final int CLICK_DELAY = 8;
-    static final int MOVE_DELAY = 2;
-    static final int OPEN_DELAY = 40;
-    static final int STALL_LIMIT = 40;
+    static final int CLICK_DELAY = 1;
+    static final int MOVE_DELAY = 1;
+    static final int OPEN_DELAY = 10;
+    static final int STALL_LIMIT = 100;
 
     // small caps letters a..z -> latin
     static final String[] SMALL_CAPS = {
