@@ -41,7 +41,7 @@ public class ShulkerBot implements ClientModInitializer {
         for (int i = 0; i < SMALL_CAPS.length; i++) {
             r = r.replace(SMALL_CAPS[i], String.valueOf((char) ('a' + i)));
         }
-          return r.replaceAll("[^a-z0-9]", "");
+        return r.replaceAll("[^a-z0-9]", "");
     }
 
     enum Phase { BUY, SELL }
@@ -175,10 +175,10 @@ public class ShulkerBot implements ClientModInitializer {
             if (title.contains("confirm")) {
                 int slot = findByName(h, top, "confirm");
                 click(mc, h, slot >= 0 ? slot : FALLBACK_CONFIRM_SLOT, SlotActionType.PICKUP);
-            } else if (title.contains("shop") && title.contains("end")) {
+            } else if (title.contains("hop") && title.contains("end")) {
                 int slot = findItem(h, top, Items.SHULKER_BOX);
                 click(mc, h, slot >= 0 ? slot : FALLBACK_SHULKER_SLOT, SlotActionType.PICKUP);
-            } else if (title.contains("shop")) {
+            } else if (title.contains("hop")) {
                 int slot = findByExactName(h, top, "end");
                 if (slot < 0) slot = findItem(h, top, Items.END_STONE);
                 click(mc, h, slot >= 0 ? slot : FALLBACK_END_SLOT, SlotActionType.PICKUP);
@@ -205,7 +205,7 @@ public class ShulkerBot implements ClientModInitializer {
                     p.closeHandledScreen();
                     cooldown = 10;
                 }
-            } else if (title.contains("orders")) {
+            } else if (title.contains("order")) {
                 int slot = -1;
                 for (int i = 0; i < top; i++) {
                     ItemStack st = h.getSlot(i).getStack();
@@ -255,7 +255,7 @@ public class ShulkerBot implements ClientModInitializer {
     private int findByExactName(GenericContainerScreenHandler h, int top, String name) {
         for (int i = 0; i < top; i++) {
             ItemStack st = h.getSlot(i).getStack();
-            if (!st.isEmpty() && norm(st.getName().getString()).trim().equals(name)) return i;
+            if (!st.isEmpty() && norm(st.getName().getString()).equals(name)) return i;
         }
         return -1;
     }
