@@ -28,6 +28,22 @@ public class ShulkerBot implements ClientModInitializer {
     static final int OPEN_DELAY = 40;
     static final int STALL_LIMIT = 40;
 
+    // small caps letters a..z -> latin
+    static final String[] SMALL_CAPS = {
+        "\u1D00", "\u0299", "\u1D04", "\u1D05", "\u1D07", "\uA730", "\u0262", "\u029C",
+        "\u026A", "\u1D0A", "\u1D0B", "\u029F", "\u1D0D", "\u0274", "\u1D0F", "\u1D18",
+        "\u01EB", "\u0280", "\uA731", "\u1D1B", "\u1D1C", "\u1D20", "\u1D21", "x",
+        "\u028F", "\u1D22"
+    };
+
+    static String norm(String s) {
+        String r = s.toLowerCase();
+        for (int i = 0; i < SMALL_CAPS.length; i++) {
+            r = r.replace(SMALL_CAPS[i], String.valueOf((char) ('a' + i)));
+        }
+        return r;
+    }
+
     enum Phase { BUY, SELL }
 
     private boolean running = false;
@@ -96,7 +112,7 @@ public class ShulkerBot implements ClientModInitializer {
         }
         if (idle > STALL_LIMIT) {
             Screen s = mc.currentScreen;
-            String t = (s != null) ? s.getTitle().getString() : "(no screen)";
+            String t = (s != null) ? norm(s.getTitle().getString()) : "(no screen)";
             stop(mc, "Bot stuck and stopped. Screen: " + t
                     + " | Maybe not enough money or order is full.");
             return;
@@ -133,23 +149,23 @@ public class ShulkerBot implements ClientModInitializer {
             return;
         }
         if (!(screen instanceof GenericContainerScreen gs)) {
-            say(mc, "Not a chest screen: " + screen.getClass().getSimpleName() + " / " + screen.getTitle().getString());
+            say(mc, "Not a chest screen: " + screen.getTitle().getString());
             cooldown = 20;
             return;
         }
 
-        String title = gs.getTitle().getString().toLowerCase();
+        String title = norm(gs.getTitle().getString());
         GenericContainerScreenHandler h = gs.getScreenHandler();
         int top = h.getRows() * 9;
 
         if (h.syncId != loggedSyncId) {
             loggedSyncId = h.syncId;
-            say(mc, "Screen: \"" + gs.getTitle().getString() + "\" rows=" + h.getRows());
+            say(mc, "Screen: \"" + title + "\" rows=" + h.getRows());
             StringBuilder sb = new StringBuilder();
             for (int i = 0; i < top; i++) {
                 ItemStack st = h.getSlot(i).getStack();
                 if (!st.isEmpty()) {
-                    sb.append(i).append("=").append(st.getName().getString()).append(" | ");
+                    sb.append(i).append("=").append(norm(st.getName().getString())).append(" | ");
                 }
             }
             say(mc, "Items: " + sb);
@@ -163,8 +179,8 @@ public class ShulkerBot implements ClientModInitializer {
                 int slot = findItem(h, top, Items.SHULKER_BOX);
                 click(mc, h, slot >= 0 ? slot : FALLBACK_SHULKER_SLOT, SlotActionType.PICKUP);
             } else if (title.contains("shop")) {
-                int slot = findItem(h, top, Items.END_STONE);
-                if (slot < 0) slot = findByName(h, top, "end");
+                int slot = findByExactName(h, top, "end");
+                if (slot < 0) slot = findItem(h, top, Items.END_STONE);
                 click(mc, h, slot >= 0 ? slot : FALLBACK_END_SLOT, SlotActionType.PICKUP);
             } else {
                 say(mc, "Unknown screen in BUY phase, closing: " + title);
@@ -193,7 +209,7 @@ public class ShulkerBot implements ClientModInitializer {
                 int slot = -1;
                 for (int i = 0; i < top; i++) {
                     ItemStack st = h.getSlot(i).getStack();
-                    if (!st.isEmpty() && st.getName().getString().toLowerCase().contains(ORDER_OWNER)) {
+                    if (!st.isEmpty() && norm(st.getName().getString()).contains(ORDER_OWNER)) {
                         slot = i;
                         break;
                     }
@@ -231,7 +247,15 @@ public class ShulkerBot implements ClientModInitializer {
     private int findByName(GenericContainerScreenHandler h, int top, String part) {
         for (int i = 0; i < top; i++) {
             ItemStack st = h.getSlot(i).getStack();
-            if (!st.isEmpty() && st.getName().getString().toLowerCase().contains(part)) return i;
+            if (!st.isEmpty() && norm(st.getName().getString()).contains(part)) return i;
+        }
+        return -1;
+    }
+
+    private int findByExactName(GenericContainerScreenHandler h, int top, String name) {
+        for (int i = 0; i < top; i++) {
+            ItemStack st = h.getSlot(i).getStack();
+            if (!st.isEmpty() && norm(st.getName().getString()).trim().equals(name)) return i;
         }
         return -1;
     }
@@ -250,9 +274,4 @@ public class ShulkerBot implements ClientModInitializer {
         }
         return true;
     }
-                    }
-
-
-
-
-    
+    }
