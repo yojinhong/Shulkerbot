@@ -41,7 +41,7 @@ public class ShulkerBot implements ClientModInitializer {
         for (int i = 0; i < SMALL_CAPS.length; i++) {
             r = r.replace(SMALL_CAPS[i], String.valueOf((char) ('a' + i)));
         }
-        return r;
+          return r.replaceAll("[^a-z0-9]", "");
     }
 
     enum Phase { BUY, SELL }
