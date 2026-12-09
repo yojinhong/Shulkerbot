@@ -17,15 +17,15 @@ import net.minecraft.text.Text;
 
 public class ShulkerBot implements ClientModInitializer {
 
-    static final String ORDER_OWNER = "Woyz";
+    static final String ORDER_OWNER = "woyz";
     static final String ORDERS_COMMAND = "orders shulker";
     static final String SHOP_COMMAND = "shop";
     static final int FALLBACK_END_SLOT = 11;
     static final int FALLBACK_SHULKER_SLOT = 17;
     static final int FALLBACK_CONFIRM_SLOT = 23;
     static final int CLICK_DELAY = 0;
-    static final int MOVE_DELAY = 0;
-    static final int OPEN_DELAY = 5;
+    static final int MOVE_DELAY = 1;
+    static final int OPEN_DELAY = 10;
     static final int STALL_LIMIT = 100;
 
     // small caps letters a..z -> latin
